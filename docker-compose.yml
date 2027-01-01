@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: practicalpath
+      POSTGRES_USER: practicalpath
+      POSTGRES_PASSWORD: practicalpath
+    ports:
+      - "5432:5432"
+    volumes:
+      - practicalpath_data:/var/lib/postgresql/data
+volumes:
+  practicalpath_data:

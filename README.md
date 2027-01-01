@@ -1,51 +1,40 @@
-# PracticalPath Frontend
+# PracticalPath — Flask + PostgreSQL starter
 
-A responsive multi-page frontend prototype for a free practical learning platform for college students.
+This package contains the PracticalPath frontend and a Flask/PostgreSQL backend starter.
 
-## Included pages
-- Home / landing page
-- Register and login (browser-only demo)
-- Student dashboard
-- Explore technical fields
-- Practical labs and activity detail pages
-- Project library and project detail/submission pages
-- Student community discussion board
-- Mentor directory
-- Student portfolio
-- Profile settings
+## Important
+The supplied frontend JavaScript is the original browser-demo frontend. It still uses browser localStorage for its existing UI flows; the Flask API is included separately and is **not yet wired into every frontend screen**. The API endpoints below are ready for integration. Do not use browser-demo login for real student accounts.
 
 ## Run locally
-No build tools are required.
 
-1. Extract the ZIP.
-2. Open the `PracticalPath` folder in VS Code.
-3. Open `index.html` in a browser, or use the VS Code Live Server extension.
-4. Navigate using the top menu.
+Requirements: Python 3.10+ and Docker Desktop (or another PostgreSQL 15+ server).
 
-For best results, use Live Server so the project runs at a local web address.
+1. Extract this folder and open a terminal inside it.
+2. Create and activate a virtual environment:
+   - Windows: `py -m venv .venv` then `.venv\\Scripts\\activate`
+   - macOS/Linux: `python3 -m venv .venv` then `source .venv/bin/activate`
+3. Install packages: `pip install -r requirements.txt`
+4. Start PostgreSQL: `docker compose up -d db`
+5. Copy `.env.example` to `.env` and replace `SECRET_KEY` with a long random value.
+6. Create starter data: `python seed.py`
+7. Start the app: `python run.py`
+8. Open `http://127.0.0.1:5000`
 
-## Demo behaviour
-The frontend uses browser `localStorage` for demonstration:
-- Register and log in with a demo account.
-- Update a profile.
-- Mark activities complete and save notes.
-- Submit project links.
-- Publish community discussions.
+## API routes
+- `POST /api/register` — create student account
+- `POST /api/login` — log in
+- `POST /api/logout` — log out
+- `GET /api/me` — current student
+- `GET /api/fields` — technical fields
+- `GET /api/activities` — practical activities
+- `GET /api/projects` — project library
+- `POST /api/activities/<id>/complete` — mark activity complete (login required)
+- `GET /api/dashboard` — student counts (login required)
+- `POST /api/projects/<id>/submissions` — submit repository URL and/or evidence file (login required)
+- `GET /api/submissions/<id>/download` — download own evidence (login required)
 
-This is **not production authentication**. Demo passwords are stored in local browser storage and must never be used for real accounts. The Flask + PostgreSQL backend will replace this demo storage.
+## Security notes
+Passwords are hashed; Flask-Login sessions use HttpOnly/SameSite cookies; Flask-WTF CSRF protection is enabled. Uploaded files are stored outside the public static directory, randomized on disk, limited to 10 MB, and only the owning student can download them. For production, use HTTPS and set `COOKIE_SECURE=1`, a managed PostgreSQL database, strong secrets, backups, rate limiting, email verification, password reset, malware scanning, and moderation/admin tools.
 
-## Next backend integration
-Suggested stack:
-- Python Flask + Flask Blueprints
-- PostgreSQL + SQLAlchemy
-- Flask-Login + password hashing
-- Flask-WTF CSRF protection
-- Secure file storage
-- Isolated code execution service (only if code execution is added)
-
-See the architecture and database plan in the project specification developed in the conversation.
-
-## Notes
-- Mentor cards are illustrative sample profiles, not verified real mentors.
-- External simulator links and real integrations can be added when their usage and availability are confirmed.
-- The sample activities and project briefs are starter content and can be expanded by an administrator.
+## GitHub Pages
+GitHub Pages can host only the static frontend. It cannot run Flask or PostgreSQL. For a real multi-user version, deploy this Flask app and database to backend hosting, then point the frontend at the deployed API. This package is a local starter and has not been deployed.
